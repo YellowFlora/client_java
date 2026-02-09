@@ -63,8 +63,8 @@ public abstract class AbstractDropwizardExports<R, F, C, G, H, T, M, B, S>
 
   protected MetricMetadata getMetricMetaData(String metricName, B metric) {
     String name = labelMapper != null ? labelMapper.getName(metricName) : metricName;
-    return new MetricMetadata(
-        PrometheusNaming.sanitizeMetricName(name), getHelpMessage(metricName, metric));
+    String sanitizedName = PrometheusNaming.sanitizeMetricName(name);
+    return new MetricMetadata(sanitizedName, getHelpMessage(sanitizedName, metric));
   }
 
   /**
@@ -149,20 +149,22 @@ public abstract class AbstractDropwizardExports<R, F, C, G, H, T, M, B, S>
   protected MetricSnapshot fromHistogram(String dropwizardName, H histogram) {
     S snapshot = getHistogramSnapshot(histogram);
     long count = getHistogramCount(histogram);
+    String name = labelMapper != null ? labelMapper.getName(dropwizardName) : dropwizardName;
     return fromSnapshotAndCount(
-        dropwizardName, snapshot, count, 1.0, getHelpMessage(dropwizardName, histogram));
+        dropwizardName, snapshot, count, 1.0, getHelpMessage(name, histogram));
   }
 
   /** Export Dropwizard Timer as a histogram. Use TIME_UNIT as time unit. */
   protected MetricSnapshot fromTimer(String dropwizardName, T timer) {
     S snapshot = getTimerSnapshot(timer);
     long count = getTimerCount(timer);
+    String name = labelMapper != null ? labelMapper.getName(dropwizardName) : dropwizardName;
     return fromSnapshotAndCount(
         dropwizardName,
         snapshot,
         count,
         1.0D / TimeUnit.SECONDS.toNanos(1L),
-        getHelpMessage(dropwizardName, timer));
+        getHelpMessage(name, timer));
   }
 
   /** Export a Meter as a prometheus COUNTER. */
