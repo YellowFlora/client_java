@@ -63,8 +63,8 @@ public abstract class AbstractDropwizardExports<R, F, C, G, H, T, M, B, S>
 
   protected MetricMetadata getMetricMetaData(String metricName, B metric) {
     String name = labelMapper != null ? labelMapper.getName(metricName) : metricName;
-    String sanitizedName = PrometheusNaming.sanitizeMetricName(name);
-    return new MetricMetadata(sanitizedName, getHelpMessage(sanitizedName, metric));
+    return new MetricMetadata(
+        PrometheusNaming.sanitizeMetricName(name), getHelpMessage(name, metric));
   }
 
   /**
